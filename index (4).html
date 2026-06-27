@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>غروبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --top:#FFD89B;
+    --bottom:#FF6F4D;
+    --horizon:#7a3b3b;
+    --glow:#FFD89B;
+    --stars-opacity:0;
+    --ink:#fff5e8;
+    --gold:#f4d58d;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Tajawal',sans-serif;
+    color:var(--ink);
+    background:#0b1026;
+    overflow-x:hidden;
+  }
+#music-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+  background: rgba(244, 213, 141, 0.2);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+#music-toggle:hover { transform: scale(1.1); background: var(--gold); color: #0b1026; }
+  ::selection{background:rgba(244,213,141,.4);}
+
+  /* ---------- fixed sky scene ---------- */
+  .scene{
+    position:fixed; inset:0; z-index:0; overflow:hidden;
+  }
+  .gradient-sky{
+    position:absolute; inset:0;
+    background:linear-gradient(to bottom, var(--top), var(--bottom));
+    transition:background .05s linear;
+  }
+  .stars{position:absolute; inset:0; pointer-events:none;}
+  .star{
+    position:absolute; width:2px; height:2px; border-radius:50%;
+    background:#fff;
+    opacity:calc(var(--stars-opacity) * var(--base));
+    animation:twinkle var(--dur) ease-in-out infinite alternate;
+    animation-delay:var(--delay);
+    box-shadow:0 0 4px 1px rgba(255,255,255,.6);
+  }
+  @keyframes twinkle{
+    from{filter:brightness(.6);}
+    to{filter:brightness(1.6);}
+  }
+  .reflection{
+    position:absolute; bottom:0; width:90px; height:46%;
+    left:50%; transform:translateX(-50%);
+    background:linear-gradient(to bottom, var(--glow), transparent 80%);
+    opacity:0; filter:blur(6px);
+    pointer-events:none;
+  }
+  .celestial{
+    position:absolute; left:50%; width:64px; height:64px;
+    border-radius:50%; transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .sun{
+    background:radial-gradient(circle at 35% 30%, #fff6df, #ffce6b 55%, #ff8a4c 100%);
+    box-shadow:0 0 60px 18px rgba(255,170,90,.65);
+  }
+  .moon{
+    background:radial-gradient(circle at 38% 32%, #ffffff, #f1eadd 55%, #cfc6b3 100%);
+    box-shadow:0 0 40px 12px rgba(230,225,255,.4);
+    opacity:0;
+  }
+  .horizon{
+    position:absolute; right:0; bottom:0; left:0; height:42%;
+    background:linear-gradient(to bottom, var(--horizon), #050714);
+    border-radius:50% 50% 0 0 / 18% 18% 0 0;
+    transform:scale(1.4,1);
+    transition:background .05s linear;
+  }
+  .horizon::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(to bottom, rgba(255,255,255,.06), transparent 30%);
+  }
+
+  /* ---------- scrolling content ---------- */
+  main{position:relative; z-index:1;}
+  section{
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding:8vh 6vw;
+  }
+  .eyebrow{
+    font-size:.8rem; letter-spacing:.18em; color:var(--gold);
+    font-weight:500; margin-bottom:1.2rem; opacity:.85;
+  }
+  h1,h2{
+    font-family:'Aref Ruqaa',serif; font-weight:700; line-height:1.35;
+    margin:0 0 1rem; text-shadow:0 2px 18px rgba(0,0,0,.35);
+  }
+  .hero h1{font-size:clamp(2.4rem,7vw,4.2rem);}
+  h2{font-size:clamp(1.7rem,4.5vw,2.6rem);}
+  p{
+    font-size:clamp(1rem,2vw,1.2rem); line-height:2; max-width:42ch;
+    margin:0 auto; font-weight:300; text-shadow:0 1px 12px rgba(0,0,0,.3);
+  }
+  .panel{
+    background:rgba(10,8,20,.28);
+    border:1px solid rgba(244,213,141,.25);
+    backdrop-filter:blur(6px);
+    border-radius:22px;
+    padding:clamp(2rem,5vw,3.2rem);
+    max-width:620px;
+  }
+  .scroll-cue{
+    margin-top:3rem; font-size:.85rem; color:var(--gold); opacity:.8;
+    display:flex; flex-direction:column; align-items:center; gap:.5rem;
+  }
+  .scroll-cue .arrow{
+    width:10px;height:10px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);
+    transform:rotate(-45deg); animation:bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-45deg);}50%{transform:translateY(8px) rotate(-45deg);}}
+
+  /* letters */
+  .letter{
+    margin-top:1.6rem;
+  }
+  .letter-trigger{
+    font-family:'Tajawal',sans-serif; font-size:1rem; font-weight:500;
+    color:#241404; background:linear-gradient(135deg,#f4d58d,#e7a85d);
+    border:none; padding:.85rem 2.2rem; border-radius:999px; cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.3);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .letter-trigger:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.35);}
+  .letter-body{
+    max-height:0; opacity:0; overflow:hidden;
+    transition:max-height .6s ease, opacity .6s ease, margin .6s ease;
+  }
+  .letter.open .letter-body{
+    max-height:600px; opacity:1; margin-top:1.4rem;
+  }
+  .letter.open .letter-trigger{display:none;}
+  .letter-body p{font-style:normal;}
+  .letter-close{
+    margin-top:1.2rem; background:none; border:1px solid rgba(244,213,141,.5);
+    color:var(--gold); padding:.5rem 1.6rem; border-radius:999px; cursor:pointer;
+    font-family:'Tajawal',sans-serif; font-size:.85rem;
+  }
+  .name-blank{color:var(--gold); border-bottom:1px dashed rgba(244,213,141,.6); padding:0 2px;}
+  .shine{
+    background:linear-gradient(90deg, #f4d58d, #fff6df, #f4d58d, #e7a85d, #f4d58d);
+    background-size:300% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shine 5s linear infinite;
+    font-weight:700;
+  }
+  @keyframes shine{ to{ background-position:300% center; } }
+  .eyes-frame{
+    width:220px; height:220px; border-radius:50%; margin:0 auto 1.4rem;
+    position:relative; overflow:hidden;
+    box-shadow:
+      0 0 60px 20px rgba(255,140,60,.4),
+      0 0 120px 40px rgba(255,100,40,.2),
+      inset 0 0 0 3px rgba(255,200,100,.3);
+  }
+  .eyes-frame svg{
+    width:100%; height:100%; border-radius:50%;
+  }
+
+  footer{
+    text-align:center; padding:4rem 6vw 6rem; font-size:.85rem; opacity:.55;
+    font-weight:300;
+  }
+
+  @media (max-width:560px){
+    .panel{border-radius:18px;}
+    .celestial{width:46px; height:46px;}
+  }
+</style>
+</head>
+<body>
+  <audio id="bg-music" loop><source src="music.mp3" type="audio/mpeg"></audio>
+  <button id="music-toggle" onclick="toggleMusic()">🎵</button>
+
+  <div class="scene">
+    <div class="gradient-sky"></div>
+    <div class="stars" id="stars"></div>
+    <div class="reflection" id="reflection"></div>
+    <div class="celestial sun" id="sun"></div>
+    <div class="celestial moon" id="moon"></div>
+    <div class="horizon" id="horizon"></div>
+  </div>
+
+  <main>
+
+    <section class="hero">
+      <div class="eyebrow">رحلة من الغروب إلى الليل</div>
+      <h1>منذ الأمس،<br>والغروب أجمل لأنكِ قلتِها <span class="shine">يا رنوشتي</span></h1>
+      <p>يا <span class="shine">رنوشتي</span> الشمس تنحني للأفق، وأنا ما زلت أعيد في قلبي اللحظة التي التقت فيها عيناكِ بعيني، وهمستِ لي بـ بحبك.</p>
+      <div class="scroll-cue"><span>انزل لتبدأ الرحلة</span><span class="arrow"></span></div>
+    </section>
+
+    <section class="chapter-1">
+      <div class="panel">
+        <div class="eyebrow">الفصل الأول — الذهب</div>
+        <h2>لحظة البداية</h2>
+        <p>الشمس تخلع رداءها الأبيض، وتلبس الذهب. الدنيا كلها تهدأ فجأة، كأن العالم يحبس أنفاسه قليلًا قبل أن يكتب أجمل سطوره. وأنا، في كل لحظة كهذه، أتذكّر أن أجمل الأشياء لا تُعاش بسرعة… تُعاش بهدوء، مثلك تمامًا.</p>
+      </div>
+    </section>
+
+    <section class="chapter-1b">
+      <div class="panel">
+        <div class="eyebrow">وقفة قصيرة — قبل أن نكمل</div>
+        <div class="eyes-frame">
+          <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Sky gradient: deep orange top to warm gold at horizon -->
+              <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a0525"/>
+                <stop offset="30%" stop-color="#7b1e3a"/>
+                <stop offset="60%" stop-color="#d94f1e"/>
+                <stop offset="80%" stop-color="#f47b20"/>
+                <stop offset="100%" stop-color="#ffc24a"/>
+              </linearGradient>
+              <!-- Sea gradient -->
+              <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a3a5c"/>
+                <stop offset="40%" stop-color="#0d2236"/>
+                <stop offset="100%" stop-color="#060e1c"/>
+              </linearGradient>
+              <!-- Sun glow radial -->
+              <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff7d6"/>
+                <stop offset="30%" stop-color="#ffdf60"/>
+                <stop offset="70%" stop-color="#ff8c00"/>
+                <stop offset="100%" stop-color="rgba(255,80,0,0)"/>
+              </radialGradient>
+              <!-- Sea reflection glow -->
+              <linearGradient id="reflG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffa030" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#ff4800" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="circleClip">
+                <circle cx="110" cy="110" r="110"/>
+              </clipPath>
+            </defs>
+
+            <!-- Sky -->
+            <rect x="0" y="0" width="220" height="220" fill="url(#skyG)" clip-path="url(#circleClip)"/>
+
+            <!-- Sun glow halo -->
+            <ellipse cx="110" cy="118" rx="55" ry="55" fill="url(#sunG)" opacity="0.85" clip-path="url(#circleClip)"/>
+
+            <!-- Sun body (half sunk) -->
+            <ellipse cx="110" cy="122" rx="20" ry="20" fill="#fff5c0" clip-path="url(#circleClip)"/>
+            <ellipse cx="110" cy="126" rx="22" ry="14" fill="#ffd040" clip-path="url(#circleClip)"/>
+
+            <!-- Sun rays -->
+            <g opacity="0.35" clip-path="url(#circleClip)">
+              <line x1="110" y1="88" x2="110" y2="70" stroke="#ffc040" stroke-width="2" stroke-linecap="round"/>
+              <line x1="130" y1="95" x2="144" y2="82" stroke="#ffc040" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="90" y1="95" x2="76" y2="82" stroke="#ffc040" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="140" y1="115" x2="158" y2="112" stroke="#ffc040" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="80" y1="115" x2="62" y2="112" stroke="#ffc040" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="132" y1="105" x2="148" y2="96" stroke="#ffc040" stroke-width="1" stroke-linecap="round"/>
+              <line x1="88" y1="105" x2="72" y2="96" stroke="#ffc040" stroke-width="1" stroke-linecap="round"/>
+            </g>
+
+            <!-- Horizon line -->
+            <line x1="0" y1="128" x2="220" y2="128" stroke="#ffb03a" stroke-width="1" opacity="0.6" clip-path="url(#circleClip)"/>
+
+            <!-- Sea -->
+            <rect x="0" y="128" width="220" height="92" fill="url(#seaG)" clip-path="url(#circleClip)"/>
+
+            <!-- Sea surface shimmer waves -->
+            <g opacity="0.18" clip-path="url(#circleClip)">
+              <path d="M0 135 Q27 132 55 135 Q83 138 110 135 Q137 132 165 135 Q192 138 220 135" fill="none" stroke="#aaddff" stroke-width="0.8"/>
+              <path d="M0 142 Q27 139 55 142 Q83 145 110 142 Q137 139 165 142 Q192 145 220 142" fill="none" stroke="#aaddff" stroke-width="0.8"/>
+              <path d="M0 150 Q27 147 55 150 Q83 153 110 150 Q137 147 165 150 Q192 153 220 150" fill="none" stroke="#aaddff" stroke-width="0.8"/>
+              <path d="M0 160 Q27 157 55 160 Q83 163 110 160 Q137 157 165 160 Q192 163 220 160" fill="none" stroke="#aaddff" stroke-width="0.7"/>
+              <path d="M0 170 Q30 167 60 170 Q90 173 120 170 Q150 167 185 170 Q200 172 220 170" fill="none" stroke="#aaddff" stroke-width="0.6"/>
+              <path d="M0 182 Q40 179 80 182 Q120 185 160 182 Q190 179 220 182" fill="none" stroke="#aaddff" stroke-width="0.5"/>
+            </g>
+
+            <!-- Sun reflection on sea -->
+            <polygon points="96,128 124,128 130,220 90,220" fill="url(#reflG)" opacity="0.55" clip-path="url(#circleClip)"/>
+            <!-- Reflection shimmer lines -->
+            <g opacity="0.5" clip-path="url(#circleClip)">
+              <line x1="104" y1="135" x2="116" y2="135" stroke="#ffcc55" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="101" y1="143" x2="119" y2="143" stroke="#ffaa30" stroke-width="1.2" stroke-linecap="round"/>
+              <line x1="98" y1="152" x2="122" y2="152" stroke="#ff8a20" stroke-width="1" stroke-linecap="round"/>
+              <line x1="95" y1="162" x2="125" y2="162" stroke="#ff6810" stroke-width="0.9" stroke-linecap="round"/>
+              <line x1="92" y1="173" x2="128" y2="173" stroke="#ff5010" stroke-width="0.8" stroke-linecap="round"/>
+              <line x1="89" y1="185" x2="131" y2="185" stroke="#ff4010" stroke-width="0.7" stroke-linecap="round"/>
+            </g>
+
+            <!-- Left mountain range -->
+            <polygon points="-5,128 18,88 36,105 52,78 70,110 80,128" fill="#1a0e28" opacity="0.92" clip-path="url(#circleClip)"/>
+            <polygon points="-5,128 18,95 35,112 50,85 68,118 80,128" fill="#2a1540" opacity="0.6" clip-path="url(#circleClip)"/>
+
+            <!-- Right mountain range -->
+            <polygon points="140,128 155,90 170,108 188,72 205,100 225,128" fill="#1a0e28" opacity="0.92" clip-path="url(#circleClip)"/>
+            <polygon points="142,128 158,97 173,115 190,79 207,107 225,128" fill="#2a1540" opacity="0.6" clip-path="url(#circleClip)"/>
+
+            <!-- Boat silhouette on sea -->
+            <!-- Hull -->
+            <path d="M90,152 Q110,148 130,152 L126,162 Q110,165 94,162 Z" fill="#0a0814" clip-path="url(#circleClip)"/>
+            <!-- Mast -->
+            <line x1="110" y1="152" x2="110" y2="128" stroke="#0a0814" stroke-width="1.5" clip-path="url(#circleClip)"/>
+            <!-- Sail -->
+            <path d="M110,130 L126,150 L110,150 Z" fill="#1c1028" opacity="0.85" clip-path="url(#circleClip)"/>
+            <path d="M110,133 L96,150 L110,150 Z" fill="#15091e" opacity="0.7" clip-path="url(#circleClip)"/>
+
+            <!-- Stars (a few in upper sky) -->
+            <g fill="#fff" opacity="0.7">
+              <circle cx="28" cy="22" r="1"/>
+              <circle cx="55" cy="14" r="0.8"/>
+              <circle cx="82" cy="30" r="0.7"/>
+              <circle cx="150" cy="18" r="1"/>
+              <circle cx="178" cy="28" r="0.8"/>
+              <circle cx="196" cy="12" r="1"/>
+              <circle cx="40" cy="48" r="0.6"/>
+              <circle cx="170" cy="44" r="0.6"/>
+            </g>
+
+            <!-- Atmospheric haze at horizon -->
+            <rect x="0" y="120" width="220" height="16" fill="#ffa040" opacity="0.12" clip-path="url(#circleClip)"/>
+
+            <!-- Circular vignette border -->
+            <circle cx="110" cy="110" r="108" fill="none" stroke="#ff8c20" stroke-width="4" opacity="0.25"/>
+            <circle cx="110" cy="110" r="109" fill="none" stroke="#ffd060" stroke-width="2" opacity="0.15"/>
+          </svg>
+        </div>
+        <h2>عينان بلون الغروب</h2>
+        <p>في كل مرة تغرب فيها الشمس بهذا الذهب الدافئ، أتوقف لثانية، لأن هذا تحديدًا لون عينيكِ يا <span class="shine">رنوشتي</span>. نفس الدفء، نفس البريق الذي يجعلك تنسى العالم وتنظر فقط. الغروب يحدث مرة كل يوم، لكن عينيكِ تفعلان هذا بي في كل لحظة أنظر فيها إليك.</p>
+      </div>
+    </section>
+
+    <section class="chapter-2">
+      <div class="panel">
+        <div class="eyebrow">الفصل الثاني — البرتقالي والوردي</div>
+        <h2>حين تشتعل السماء</h2>
+        <p>البرتقالي يصارع الوردي، والسماء تتلوّن كأنها تجرّب كل الألوان قبل أن تختار. لا يوجد غروبان متشابهان، تمامًا كما لا يوجد يوم معك يشبه آخر. كل لحظة فيها لون جديد من المشاعر، وكل لون يقودني إليك من جديد.</p>
+      </div>
+    </section>
+
+    <section class="chapter-3">
+      <div class="panel">
+        <div class="eyebrow">الفصل الثالث — الشفق</div>
+        <h2>بين النور والظل</h2>
+        <p>تلك اللحظة التي لا هي نهار ولا هي ليل، حين يهمس الأفق "انتظر قليلًا". هذا هو الشفق… المسافة الرقيقة بين شيء ينتهي وشيء أجمل يبدأ. وأنتِ، يا من تسكنين هذه المسافة بيني وبين كل شيء جميل.</p>
+        <div class="letter" id="letter1">
+          <button class="letter-trigger" data-target="letter1">افتح الرسالة الأولى</button>
+          <div class="letter-body">
+            <p>كل ما أحبّه في الغروب أراه فيكِ؛ الدهب نفسه أراه في عينيكِ، والهدوء في صوتك، وهذا الوهج الذي يبقى حتى بعد أن يغيب كل شيء آخر. يا <span class="shine">رانيا</span>، يا <span class="shine">رنوشتي</span>، معكِ تتحوّل أبسط اللحظات إلى ذكرى تُروى، وأبسط غروب إلى لوحة لأن عينيكِ كانت تنظران إليه معي.</p>
+            <button class="letter-close" data-target="letter1">إغلاق</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter-4">
+      <div class="panel">
+        <div class="eyebrow">الفصل الرابع — يهبط الليل</div>
+        <h2>وتولد أول نجمة</h2>
+        <p>يطفئ الأفق آخر شعلة، ويتسلل الليل بصمته المعتاد. وفي لحظة، تظهر أول نجمة، خجولة، كأنها تسأل: "هل حان وقتي؟". نعم، حان. لأن أجمل الأشياء، كالنجوم وكِ، تحتاج فقط إلى عتمة صغيرة لتُرى بوضوح.</p>
+        <div class="letter" id="letter2">
+          <button class="letter-trigger" data-target="letter2">اقرأ السرّ التالي</button>
+          <div class="letter-body">
+            <p>بيننا سرّ لا يعرفه إلا النجوم: أن قلبي يهدأ كل ما اقتربتِ، وأن أحلى وقت في يومي هو حين أكتب اسمك. يا <span class="shine">رنوشتي</span>، لو سألوني عن أجمل غروب رأيته، سأقول: كل غروب كانت عيناكِ الذهبيتان تنظران فيه معي.</p>
+            <button class="letter-close" data-target="letter2">إغلاق</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter-5">
+      <div class="panel">
+        <div class="eyebrow">الفصل الخامس — يرتفع القمر</div>
+        <h2>قمر يكتمل، وقلبٌ يهدأ</h2>
+        <p>القمر لا يصرخ ليُرى، هو فقط يرتفع بثقة، ويترك للنور أن يصل بهدوء إلى كل من ينتظره. هكذا أنتِ يا <span class="shine">رنوشتي</span>… لا تحتاجين أن تُثبتي شيئًا، فأنتِ قمري الحقيقي، وحضورك وحده كافٍ ليُهدّئ كل ضجيج من حولي.</p>
+      </div>
+    </section>
+
+    <section class="chapter-6 final">
+      <div class="panel">
+        <div class="eyebrow">الفصل الأخير — تحت السماء كاملة</div>
+        <h2>نجوى تحت القمر</h2>
+        <p>السماء الآن مكتملة: نجوم، وقمر اسمه <span class="shine">رانيا</span>، وصمت جميل. وكل هذا الجمال، في النهاية، لا يفعل شيئًا سوى أن يذكّرني بعينيكِ.</p>
+        <div class="letter" id="letter3">
+          <button class="letter-trigger" data-target="letter3">افتح الرسالة الأخيرة</button>
+          <div class="letter-body">
+            <p>يا من لا يكتمل مساءي بدونها، كل نجمة في هذه السماء تشبه سببًا أحبّكِ لأجله. أحبكِ من أول خيط ذهبي في عينيكِ وقت الغروب، إلى آخر نجمة تنام عند الفجر. يا <span class="shine">رانيا</span>، يا <span class="shine">رنوشتي</span>، أنتِ غروبي الذي لا يُمل، وأنتِ قمري… لا يكتمل ليلي إلا حين تكونين فيه.</p>
+            <button class="letter-close" data-target="letter3">إغلاق</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>صُنع بحب، تحت سماء واحدة، لأجلكِ يا رانيا.</footer>
+
+  </main>
+
+<script>
+// أضف هذه الدالة هنا، قبل القوس الخاص بـ (function(){
+function toggleMusic() {
+  const audio = document.getElementById('bg-music');
+  const btn = document.getElementById('music-toggle');
+  if (audio.paused) {
+    audio.play();
+    btn.innerHTML = '⏸️';
+  } else {
+    audio.pause();
+    btn.innerHTML = '🎵';
+  }
+}(function(){
+  // ---------- build stars ----------
+  const starsLayer = document.getElementById('stars');
+  const STAR_COUNT = 90;
+  for(let i=0;i<STAR_COUNT;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    s.style.top = (Math.random()*70)+'%';
+    s.style.left = (Math.random()*100)+'%';
+    s.style.setProperty('--base', (0.3 + Math.random()*0.7).toFixed(2));
+    s.style.setProperty('--dur', (2 + Math.random()*3).toFixed(2)+'s');
+    s.style.setProperty('--delay', (Math.random()*4).toFixed(2)+'s');
+    starsLayer.appendChild(s);
+  }
+
+  // ---------- colour stops ----------
+  const stops = [
+    {p:0.00, top:[255,216,155], bottom:[255,111,77],  horizon:[122,59,59],  glow:[255,216,155]},
+    {p:0.22, top:[255,154,160], bottom:[193,67,122],  horizon:[110,48,82],  glow:[255,170,150]},
+    {p:0.45, top:[125,90,150], bottom:[60,40,90],     horizon:[58,38,78],   glow:[200,150,200]},
+    {p:0.65, top:[40,32,80],   bottom:[18,15,46],      horizon:[28,22,55],   glow:[150,140,220]},
+    {p:1.00, top:[8,10,28],    bottom:[6,8,20],        horizon:[12,12,28],   glow:[230,225,255]}
+  ];
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function colorAt(p, key){
+    for(let i=0;i<stops.length-1;i++){
+      const a=stops[i], b=stops[i+1];
+      if(p>=a.p && p<=b.p){
+        const t=(p-a.p)/(b.p-a.p);
+        const ca=a[key], cb=b[key];
+        return [
+          Math.round(lerp(ca[0],cb[0],t)),
+          Math.round(lerp(ca[1],cb[1],t)),
+          Math.round(lerp(ca[2],cb[2],t))
+        ];
+      }
+    }
+    const last = stops[stops.length-1][key];
+    return last;
+  }
+  const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+  const root = document.documentElement;
+  const sun = document.getElementById('sun');
+  const moon = document.getElementById('moon');
+  const horizon = document.getElementById('horizon');
+  const reflection = document.getElementById('reflection');
+
+  let ticking = false;
+  function update(){
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+
+    const top = colorAt(p,'top');
+    const bottom = colorAt(p,'bottom');
+    const hz = colorAt(p,'horizon');
+    const glow = colorAt(p,'glow');
+
+    document.querySelector('.gradient-sky').style.background =
+      `linear-gradient(to bottom, ${rgb(top)}, ${rgb(bottom)})`;
+    horizon.style.background = `linear-gradient(to bottom, ${rgb(hz)}, #050714)`;
+    root.style.setProperty('--glow', rgb(glow));
+
+    // sun: visible 0 -> 0.55, sets behind horizon
+    const sunP = Math.min(1, p/0.5);
+    sun.style.top = (12 + sunP*52) + '%';
+    sun.style.opacity = (p<0.5) ? (1 - Math.max(0,(p-0.4)/0.1)) : 0;
+
+    // moon: rises 0.4 -> 1
+    const moonRaw = Math.max(0,(p-0.4)/0.6);
+    moon.style.top = (70 - moonRaw*55) + '%';
+    moon.style.opacity = Math.min(1, moonRaw*1.6);
+
+    // stars
+    const starOpacity = Math.max(0, Math.min(1,(p-0.3)/0.5));
+    root.style.setProperty('--stars-opacity', starOpacity.toFixed(3));
+
+    // reflection follows whichever body is visible
+    const reflOpacity = p<0.5 ? sun.style.opacity : moon.style.opacity;
+    reflection.style.opacity = (parseFloat(reflOpacity)||0) * 0.5;
+
+    ticking = false;
+  }
+  function onScroll(){
+    if(!ticking){ requestAnimationFrame(update); ticking = true; }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  update();
+
+  // ---------- letters ----------
+  document.querySelectorAll('.letter-trigger, .letter-close').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const target = document.getElementById(btn.dataset.target);
+      target.classList.toggle('open');
+    });
+  });
+})();
+</script>
+</body>
+</html>
